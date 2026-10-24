@@ -60,8 +60,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* LAYOUT */
 .app{position:relative;z-index:1;min-height:100svh;}
 .sidebar{position:fixed;top:0;left:0;width:248px;height:100vh;background:var(--sidebar);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--border);z-index:100;display:flex;flex-direction:column;padding:28px 0 24px;transition:transform .35s cubic-bezier(.4,0,.2,1),background-color .35s;}
-.main{margin-left:248px;}
-.pw{max-width:1040px;margin:0 auto;padding:28px 40px 96px;}
+.main{margin-left:0;}
+.pw{max-width:1040px;margin:0 auto;padding:28px 40px 120px;}
 .page{display:none;}.page.active{display:block;animation:pageIn .45s cubic-bezier(.2,.7,.2,1);}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 /* SIDEBAR */
@@ -91,7 +91,8 @@ body.sidebar-open .theme-toggle{display:none;}
 .s-overlay{display:none;position:fixed;inset:0;background:rgba(20,12,18,0.35);z-index:99;}
 .s-overlay.open{display:block;}
 /* BOTTOM NAV (kept as is, theme-aware fill) */
-.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;--bn-cx:10%;}
+.bottom-nav{display:block;position:fixed;bottom:0;left:0;right:0;z-index:100;--bn-cx:10%;}
+@media(min-width:1025px){.bottom-nav{left:50%;right:auto;width:520px;transform:translateX(-50%);}.bn-safe-fill{border-radius:0;}}
 .bn-wrap{position:relative;width:100%;height:calc(68px + env(safe-area-inset-bottom));overflow:visible;}
 .bn-safe-fill{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 2px);background:var(--navbar);}
 .bn-svg{position:absolute;left:0;right:0;top:0;width:100%;height:68px;display:block;pointer-events:none;filter:drop-shadow(0 -4px 14px rgba(20,12,18,0.18));}
@@ -215,7 +216,7 @@ button[onclick*="close"][style*="var(--chip)"],button[onclick*="toggle"][style*=
 .areachip.active{background:var(--navy);color:var(--on-primary);}
 .areachip:not(.active):hover{color:var(--navy);}
 /* ACTIVE SESSION BAR */
-.session-bar{display:none;position:fixed;bottom:16px;left:272px;right:24px;background:var(--navbar);color:#fff;padding:12px 14px 12px 26px;border-radius:999px;z-index:90;align-items:center;justify-content:space-between;box-shadow:var(--sh3);}
+.session-bar{display:none;position:fixed;bottom:84px;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 48px));background:var(--navbar);color:#fff;padding:12px 14px 12px 26px;border-radius:999px;z-index:90;align-items:center;justify-content:space-between;box-shadow:var(--sh3);}
 .session-bar.on{display:flex;}
 .session-bar .btn-g{background:rgba(255,255,255,0.12);color:#fff;}
 .session-bar .btn-p{background:#E58FB0;color:#2E1F2B;box-shadow:none;}
@@ -260,12 +261,12 @@ svg text{fill:var(--text-faint);}
   .bottom-nav{display:block;}
   body.sidebar-open .bottom-nav{display:none;}
   .g4{grid-template-columns:1fr 1fr;gap:14px;}.g3{grid-template-columns:1fr 1fr;gap:14px;}
-  .page-hdr{padding:76px 24px 140px !important;border-radius:32px;margin-bottom:22px;}
+  .page-hdr{padding:72px 24px 140px !important;border-radius:32px;margin-bottom:22px;}
   .page-hdr::after{background-size:900px auto;}
   .page-title{font-size:30px;}
   .card{padding:22px;border-radius:26px;}
   .st,.stat-card{padding:18px;border-radius:24px;}
-  .session-bar.on{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));padding:10px 10px 10px 20px;}
+  .session-bar.on{left:12px;right:12px;width:auto;transform:none;bottom:calc(80px + env(safe-area-inset-bottom));padding:10px 10px 10px 20px;}
   .return-btn{right:108px;padding:10px 14px;}
 }
 @media(max-width:600px){.g2{grid-template-columns:1fr;gap:16px;}#pain-form-grid{grid-template-columns:1fr 1fr !important;}.page-hdr-row .btn{flex:0 0 auto;}}
@@ -385,11 +386,7 @@ svg text{fill:var(--text-faint);}
   <span class="tt-moon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
 </button>
 <div class="notif" id="notif"></div>
-<!-- MOBILE MENU -->
-<button class="mob-btn" id="mob-btn" onclick="toggleSidebar()">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E9DDE3" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-</button>
-<div class="s-overlay" id="s-overlay" onclick="closeSidebar()"></div>
+
 <!-- MORE DRAWER -->
 <div class="drw-overlay" id="drw-overlay" onclick="closeDrawer()"></div>
 <div class="more-drawer" id="more-drawer">
@@ -449,29 +446,6 @@ svg text{fill:var(--text-faint);}
   </div>
 </div>
 <div class="app">
-  <!-- SIDEBAR -->
-  <nav class="sidebar" id="sidebar">
-    <div class="logo-wrap">
-      <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
-      <div><div class="logo-name">Forge</div><div class="logo-sub">Fitness Tracker</div></div>
-    </div>
-    <div class="nav-sec">Train</div>
-    <button class="nb active" data-page="dashboard" onclick="nav('dashboard')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Dashboard</button>
-    <button class="nb" data-page="session" onclick="nav('session')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>Start</button>
-    <button class="nb" data-page="history" onclick="nav('history')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>History</button>
-    <button class="nb" data-page="progress" onclick="nav('progress')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>Progress</button>
-    <div class="nav-sec">Body</div>
-    <button class="nb" data-page="metrics" onclick="nav('metrics')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>Body Metrics</button>
-    <button class="nb" data-page="targets" onclick="nav('targets')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>My Targets</button>
-    <div class="nav-sec">Health</div>
-    <button class="nb" data-page="pain" onclick="nav('pain')"><span class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>Pain Tracker</button>
-    <div class="sidebar-foot">
-      <div class="tip-card">
-        <div class="tip-title">Keep forging</div>
-        <div class="tip-body">Consistency beats intensity. Small wins, logged daily, compound into something remarkable.</div>
-      </div>
-    </div>
-  </nav>
 
   <main class="main">
     <div class="pw">
@@ -1315,8 +1289,8 @@ function nav(page){
 }
 
 // ===== SIDEBAR / DRAWER =====
-function toggleSidebar(){el('sidebar').classList.toggle('open');el('s-overlay').classList.toggle('open');document.body.classList.toggle('sidebar-open');}
-function closeSidebar(){el('sidebar').classList.remove('open');el('s-overlay').classList.remove('open');document.body.classList.remove('sidebar-open');}
+function toggleSidebar(){}
+function closeSidebar(){}
 function openDrawer(){el('more-drawer').classList.add('open');el('drw-overlay').classList.add('open');}
 function closeDrawer(){el('more-drawer').classList.remove('open');el('drw-overlay').classList.remove('open');}
 
