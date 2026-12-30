@@ -462,6 +462,8 @@ svg text{fill:var(--text-faint);}
     <button class="drw-item" onclick="nav('metrics');closeDrawer()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg><div class="drw-item-lbl">Metrics</div></button>
     <button class="drw-item" onclick="nav('history');closeDrawer()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><div class="drw-item-lbl">History</div></button>
   </div>
+  <button class="drw-item" onclick="copyToClaude()" style="flex-direction:row;justify-content:center;width:100%;margin-top:12px;padding:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><div class="drw-item-lbl">Copy to Claude</div></button>
+  <textarea class="fta" id="copy-out" readonly rows="3" aria-label="Your Florece entries" style="display:none;margin-top:12px;"></textarea>
 </div>
 <!-- CANCEL SESSION CONFIRM MODAL -->
 <div id="cancel-modal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(46,31,43,0.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
@@ -1049,6 +1051,14 @@ var quickPain={score:0,linked:false,savedId:null}, finishEffort=0, nextEnergy={v
 });
 S.bodyMetrics.sort(byDateDescEarly);
 function save(){localStorage.setItem('forge-fitness-storage',JSON.stringify(S));}
+// Copies every entry as text, to paste into the Claude version of Florece. Changes nothing here.
+function copyToClaude(){
+  var text=JSON.stringify({app:'florece',version:1,copiedAt:new Date().toISOString(),unit:UNIT,data:S});
+  var out=el('copy-out');
+  function byHand(){out.value=text;out.style.display='block';out.focus();out.select();out.setSelectionRange(0,text.length);showNotif('Copy the selected text');}
+  if(!navigator.clipboard||!navigator.clipboard.writeText){byHand();return;}
+  navigator.clipboard.writeText(text).then(function(){showNotif('Copied. Now paste it into Florece in Claude');},byHand);
+}
 function uid(){return Math.random().toString(36).substr(2,9);}
 function localDate(d){d=d||new Date();var p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function today(){return localDate(new Date());}
